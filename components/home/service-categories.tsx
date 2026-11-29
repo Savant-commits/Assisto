@@ -7,6 +7,8 @@ import { getHomeCategories, getHomeCityHint, getLocallyOfferedServices, getProvi
 import type { SelectedLocation } from "@/lib/location/types";
 import { buildDiscoverUrl } from "@/lib/location/discover-url";
 
+const SHOW_DESCRIBE_ENTRY = false;
+
 function OfferedServiceChips({ services, city }: { services: LocallyOfferedService[]; city: string | null }) {
   if (services.length === 0) return null;
   const label = city ? `Near ${city}` : "Across Tamil Nadu";
@@ -117,7 +119,9 @@ export async function ServiceCategories({ location }: { location: SelectedLocati
             {otherCategories.map((category) => imageCard(category, "compact"))}
           </section>
         )}
-        <AuthGatedLink href="/requirements/new" actionLabel="to create a requirement" className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Describe what you need</AuthGatedLink>
+        {SHOW_DESCRIBE_ENTRY && (
+          <AuthGatedLink href="/requirements/new" actionLabel="to create a requirement" className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Describe what you need</AuthGatedLink>
+        )}
     </section>
   );
 }

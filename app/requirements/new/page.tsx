@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { friendlyDbError } from "@/lib/db-errors";
 import ServiceCombobox from "@/components/service-combobox";
 import { useAuthGate } from "@/components/auth/auth-sheet";
+import { usePhoneVerificationRequired } from "@/components/phone-verification-required-context";
 import { PhoneGateDialog } from "@/components/phone-gate-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,7 @@ type FormValues = z.infer<typeof schema>;
 export default function NewRequirementPage() {
   const router = useRouter();
   const { isAuthenticated, requireAuth } = useAuthGate();
+  const phoneVerificationRequired = usePhoneVerificationRequired();
   const [isPhoneGateOpen, setIsPhoneGateOpen] = useState(false);
   const [pendingValues, setPendingValues] = useState<FormValues | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export default function NewRequirementPage() {
       .select("phone_verified_at")
       .eq("id", userData.user.id)
       .single();
-    if (!profile?.phone_verified_at) {
+    if (phoneVerificationRequired && !profile?.phone_verified_at) {
       setPendingValues(values);
       setIsPhoneGateOpen(true);
       return;
@@ -106,7 +108,7 @@ export default function NewRequirementPage() {
       .single();
       
     if (error) {
-      if (error.message === "PHONE_NOT_VERIFIED") {
+      if (error.message === "PHONE_NOT_VERIFIED" && phoneVerificationRequired) {
         setPendingValues(values);
         setIsPhoneGateOpen(true);
         return;
@@ -149,11 +151,18 @@ export default function NewRequirementPage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl px-4 pt-0 pb-10">
-      <PageHeading title="What do you need done?" description="Describe the job in your own words. We'll show you professionals who match." />
+    <div className="mx-auto w-full max-w-xl px-4 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))]">
+      <PageHeading title="What do you need done?" description="Describe the job and we’ll find the right professionals." />
+      <p className="mb-7 leading-relaxed text-muted-foreground">
+        Describe the job in your own words, with any details that will help professionals understand what you need.
+      </p>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-soft sm:p-6">
+          <div>
+            <h2 className="font-display text-2xl">Describe the job</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Include the details you think are useful.</p>
+          </div>
           <FormField
             control={form.control}
             name="title"
@@ -161,7 +170,7 @@ export default function NewRequirementPage() {
               <FormItem>
                 <FormLabel>What do you need?</FormLabel>
                 <FormControl>
-                  <Input maxLength={150} placeholder="e.g. Interior work for a 2BHK flat" {...field} />
+                  <Input maxLength={150} className="min-h-11 rounded-xl px-3 focus-visible:ring-2" placeholder="e.g. Interior work for a 2BHK flat" {...field} />
                 </FormControl>
                 {(field.value?.length ?? 0) > 120 && (
                   <p className="text-right text-xs text-muted-foreground">{field.value.length}/150</p>
@@ -178,7 +187,7 @@ export default function NewRequirementPage() {
               <FormItem>
                 <FormLabel>Tell us more</FormLabel>
                 <FormControl>
-                  <Textarea maxLength={2000} rows={5} placeholder="Rooms, timeline, style, anything relevant" {...field} />
+                  <Textarea maxLength={2000} rows={5} className="min-h-28 rounded-xl px-3 py-3 focus-visible:ring-2" placeholder="Rooms, timeline, style, anything relevant" {...field} />
                 </FormControl>
                 {(field.value?.length ?? 0) > 1600 && (
                   <p className="text-right text-xs text-muted-foreground">{field.value.length}/2000</p>
@@ -195,7 +204,7 @@ export default function NewRequirementPage() {
               <FormItem>
                 <FormLabel>Location</FormLabel>
                 <FormControl>
-                  <select className="w-full rounded-md border px-3 py-2 text-sm" {...field}>
+                  <select className="min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50" {...field}>
                     <option value="Cuddalore">Cuddalore</option>
                     <option value="Chidambaram">Chidambaram</option>
                   </select>
@@ -216,6 +225,7 @@ export default function NewRequirementPage() {
                     value={field.value}
                     onChange={(v) => field.onChange(v)}
                     initialSlug={field.value}
+                    inputClassName="min-h-11 rounded-xl px-3 pr-8 focus-visible:ring-2"
                   />
                 </FormControl>
                 <FormMessage />
@@ -230,7 +240,7 @@ export default function NewRequirementPage() {
               <FormItem>
                 <FormLabel>Budget range (optional)</FormLabel>
                 <FormControl>
-                  <Input maxLength={100} placeholder="e.g. ₹1L - ₹2L" {...field} />
+                  <Input maxLength={100} className="min-h-11 rounded-xl px-3 focus-visible:ring-2" placeholder="e.g. ₹1L - ₹2L" {...field} />
                 </FormControl>
                 {(field.value?.length ?? 0) > 80 && (
                   <p className="text-right text-xs text-muted-foreground">{field.value?.length ?? 0}/100</p>
@@ -240,8 +250,8 @@ export default function NewRequirementPage() {
             )}
           />
 
-          {submitError && <p className="text-sm text-destructive">{submitError}</p>}
-          <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+          {submitError && <p className="rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">{submitError}</p>}
+          <Button type="submit" className="min-h-12 w-full rounded-xl" disabled={form.formState.isSubmitting}>
             Find professionals
           </Button>
         </form>
