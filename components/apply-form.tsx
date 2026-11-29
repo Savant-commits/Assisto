@@ -260,32 +260,48 @@ export default function ApplyForm() {
   }
 
   return (
-    <div className="mx-auto max-w-xl px-4 pt-0 pb-10">
-      <PageHeading title="Apply to join Assisto" description="Tell us about your work. Applications are reviewed before your profile goes live — this keeps the platform trustworthy for customers." />
+    <div className="mx-auto w-full max-w-xl px-4 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))]">
+      <PageHeading title="Apply to join Assisto" description="Join Assisto as a professional." />
+      <p className="mb-8 max-w-prose leading-relaxed text-muted-foreground">
+        Showcase your work and connect with customers looking for your skills. It&apos;s free to join.
+      </p>
 
       {loading ? (
         <div className="py-20">
           <LoadingSpinner size={8} />
         </div>
       ) : isProvider ? (
-        <div className="rounded-md border p-6">
-          <p className="font-medium">Your account is already a provider.</p>
-          <p className="text-sm text-muted-foreground">Your profile is live on the platform.</p>
+        <div className="rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-soft">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h2 className="font-display text-xl">Your account is already a provider.</h2>
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Provider</span>
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">Your profile is live on the platform.</p>
         </div>
       ) : existingApp ? (
-        <div className="rounded-md border p-6">
-          <p className="font-medium">Application status: {existingApp.status}</p>
+        <div className="rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-soft">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h2 className="font-display text-xl">Application status: {existingApp.status}</h2>
+            <span className={`rounded-full px-3 py-1 text-xs font-medium ${existingApp.status === "rejected" ? "bg-destructive/10 text-destructive" : existingApp.status === "pending" ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`}>
+              {existingApp.status}
+            </span>
+          </div>
           {existingApp.status === "rejected" && (
-            <div className="mt-2 text-sm text-destructive">{existingApp.rejection_reason || "No reason provided."}</div>
+            <div className="mt-3 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{existingApp.rejection_reason || "No reason provided."}</div>
           )}
           {existingApp.status === "pending" && (
-            <div className="mt-2 text-sm text-muted-foreground">Your application is under review (usually within 24 hours).</div>
+            <div className="mt-3 text-sm text-muted-foreground">Your application is under review (usually within 24 hours).</div>
           )}
         </div>
       ) : (
         <>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+            <section aria-labelledby="about-work-heading" className="space-y-5 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-soft sm:p-6">
+            <div>
+              <h2 id="about-work-heading" className="font-display text-2xl">About your work</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Share what you do and the experience you bring.</p>
+            </div>
             <FormField
               control={form.control}
               name="professional_type"
@@ -293,7 +309,7 @@ export default function ApplyForm() {
                 <FormItem>
                   <FormLabel>What do you do?</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Electrician, Civil Engineer, Interior Designer" {...field} />
+                    <Input className="min-h-11 rounded-xl px-3 focus-visible:ring-2" placeholder="e.g. Electrician, Civil Engineer, Interior Designer" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -307,7 +323,7 @@ export default function ApplyForm() {
                 <FormItem>
                   <FormLabel>Business name (optional)</FormLabel>
                   <FormControl>
-                    <Input placeholder="If you operate under a business name" {...field} />
+                    <Input className="min-h-11 rounded-xl px-3 focus-visible:ring-2" placeholder="If you operate under a business name" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -325,6 +341,7 @@ export default function ApplyForm() {
                       type="number"
                       min={0}
                       max={60}
+                      className="min-h-11 rounded-xl px-3 focus-visible:ring-2"
                       {...field}
                       value={typeof field.value === "number" || typeof field.value === "string" ? field.value : ""}
                     />
@@ -341,13 +358,19 @@ export default function ApplyForm() {
                 <FormItem>
                   <FormLabel>About you / your work</FormLabel>
                   <FormControl>
-                    <Textarea rows={5} placeholder="What you do, the kind of work you take on, notable projects" {...field} />
+                    <Textarea rows={5} className="min-h-28 rounded-xl px-3 py-3 focus-visible:ring-2" placeholder="What you do, the kind of work you take on, notable projects" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
+            </section>
+            <section aria-labelledby="where-work-heading" className="space-y-5 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-soft sm:p-6">
+            <div>
+              <h2 id="where-work-heading" className="font-display text-2xl">Where you work</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Choose your primary location and note nearby areas you serve.</p>
+            </div>
             <FormField
               control={form.control}
               name="city"
@@ -355,7 +378,7 @@ export default function ApplyForm() {
                 <FormItem>
                   <FormLabel>Primary location</FormLabel>
                   <FormControl>
-                    <select className="w-full rounded-md border px-3 py-2 text-sm" {...field}>
+                    <select className="min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50" {...field}>
                       <option value="Cuddalore">Cuddalore</option>
                       <option value="Chidambaram">Chidambaram</option>
                     </select>
@@ -372,13 +395,19 @@ export default function ApplyForm() {
                 <FormItem>
                   <FormLabel>Areas you cover (optional)</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Also travel to nearby villages within 15km" {...field} />
+                    <Input className="min-h-11 rounded-xl px-3 focus-visible:ring-2" placeholder="e.g. Also travel to nearby villages within 15km" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
+            </section>
+            <section aria-labelledby="services-heading" className="space-y-5 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-soft sm:p-6">
+            <div>
+              <h2 id="services-heading" className="font-display text-2xl">Your services</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Select all the services you offer.</p>
+            </div>
             <FormField
               control={form.control}
               name="service_ids"
@@ -394,29 +423,30 @@ export default function ApplyForm() {
                     {servicesLoading ? (
                       <p className="text-sm text-muted-foreground">Loading services…</p>
                     ) : servicesError ? (
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-3">
                         <p className="text-sm text-destructive" role="alert">{servicesError}</p>
-                        <Button type="button" variant="outline" size="sm" onClick={() => setServicesRetry((attempt) => attempt + 1)}>
+                        <Button type="button" variant="outline" size="sm" className="min-h-11 rounded-xl" onClick={() => setServicesRetry((attempt) => attempt + 1)}>
                           Retry
                         </Button>
                       </div>
                     ) : services.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">No services are available right now.</p>
+                      <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">No services are available right now.</p>
                     ) : (
                       <FormControl>
-                        <div className="max-h-64 space-y-3 overflow-auto rounded-md border p-3">
+                        <div className="max-h-80 space-y-4 overflow-auto rounded-2xl border border-border bg-background p-3 sm:p-4">
                           {serviceCategories.map((category) => {
                             const categoryServices = services.filter((service) => service.category_id === category.id);
                             if (!categoryServices.length) return null;
                             return (
                               <fieldset key={category.id}>
-                                <legend className="mb-1 text-sm font-medium">{category.name}</legend>
-                                <div className="grid grid-cols-2 gap-2">
+                                <legend className="mb-2 font-display text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{category.name}</legend>
+                                <div className="grid grid-cols-1 gap-1">
                                   {categoryServices.map((service) => (
-                                    <label key={service.id} className="flex items-center gap-2 text-sm">
+                                    <label key={service.id} className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-ring ${selectedIds.includes(service.id) ? "border-primary/30 bg-primary/10 text-foreground" : "border-transparent text-foreground hover:border-border hover:bg-muted/50"}`}>
                                       <input
                                         type="checkbox"
                                         checked={selectedIds.includes(service.id)}
+                                        className="size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         onChange={(event) => field.onChange(
                                           event.target.checked
                                             ? [...selectedIds, service.id]
@@ -432,13 +462,14 @@ export default function ApplyForm() {
                           })}
                           {uncategorizedServices.length > 0 && (
                             <fieldset>
-                              <legend className="mb-1 text-sm font-medium">Other services</legend>
-                              <div className="grid grid-cols-2 gap-2">
+                                <legend className="mb-2 font-display text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Other services</legend>
+                              <div className="grid grid-cols-1 gap-1">
                                 {uncategorizedServices.map((service) => (
-                                  <label key={service.id} className="flex items-center gap-2 text-sm">
+                                  <label key={service.id} className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-ring ${selectedIds.includes(service.id) ? "border-primary/30 bg-primary/10 text-foreground" : "border-transparent text-foreground hover:border-border hover:bg-muted/50"}`}>
                                     <input
                                       type="checkbox"
                                       checked={selectedIds.includes(service.id)}
+                                      className="size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                       onChange={(event) => field.onChange(
                                         event.target.checked
                                           ? [...selectedIds, service.id]
@@ -459,15 +490,16 @@ export default function ApplyForm() {
                 );
               }}
             />
+            </section>
 
-            {submitError && <p className="text-sm text-destructive">{submitError}</p>}
+            {submitError && <p className="rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">{submitError}</p>}
 
             <p className="text-sm text-muted-foreground">
               {phoneVerificationRequired
                 ? "After you apply, someone from Assisto will call you on your verified number to confirm your details."
                 : "After you apply, someone from Assisto will call you to confirm your details."}
             </p>
-            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting || isSubmitting || servicesLoading || !!servicesError || services.length === 0}>
+            <Button type="submit" className="min-h-12 w-full rounded-xl" disabled={form.formState.isSubmitting || isSubmitting || servicesLoading || !!servicesError || services.length === 0}>
               {isSubmitting ? "Submitting…" : "Submit application"}
             </Button>
             </form>

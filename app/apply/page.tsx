@@ -94,10 +94,10 @@ export default async function ApplyPage() {
     <>
       <ApplyForm />
       {shouldShowCredentials && (
-        <div className="mx-auto max-w-3xl px-4 pb-12">
-          <section id="credentials" className="space-y-4 rounded-lg border p-6">
+        <div className="mx-auto w-full max-w-xl px-4 pb-12">
+          <section id="credentials" className="space-y-5 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-soft sm:p-6">
             <div>
-              <h2 className="mb-1 text-xl font-semibold">Credentials</h2>
+              <h2 className="mb-1 font-display text-2xl">Your credentials</h2>
               <p className="text-sm text-muted-foreground">
                 Optional. Upload documents such as a business registration, an association membership card or a skill certificate. Assisto checks them, and verified ones show on your profile. If you have just applied, we will look at them during your verification call.
               </p>

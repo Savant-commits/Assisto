@@ -84,10 +84,10 @@ function getType(credential: ProviderCredentialItem) {
 }
 
 function statusPresentation(status: CredentialStatus) {
-  if (status === "verified") return { label: "Verified", className: "bg-green-100 text-green-800" };
-  if (status === "rejected") return { label: "Not accepted", className: "bg-red-100 text-red-800" };
-  if (status === "revoked") return { label: "Removed", className: "bg-red-100 text-red-800" };
-  return { label: "Pending review", className: "bg-gray-100 text-gray-800" };
+  if (status === "verified") return { label: "Verified", className: "bg-primary/10 text-primary" };
+  if (status === "rejected") return { label: "Not accepted", className: "bg-destructive/10 text-destructive" };
+  if (status === "revoked") return { label: "Removed", className: "bg-muted text-muted-foreground" };
+  return { label: "Pending review", className: "bg-muted text-muted-foreground" };
 }
 
 function formatDate(date: string) {
@@ -239,20 +239,20 @@ export default function ProviderCredentialsManager({
   }
 
   return (
-    <div className="space-y-6">
-      <p className="rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground">
+    <div className="space-y-7">
+      <p className="rounded-xl border border-border bg-background p-4 text-sm leading-relaxed text-muted-foreground">
         Credentials are optional. Anything you upload is seen only by you and Assisto admins. A verified credential adds a &apos;Credential verified&apos; badge to your profile. It shows that an admin checked a document. It is not a guarantee of work quality.
       </p>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Your credentials</h2>
+      <section className="space-y-4">
+        <h2 className="font-display text-xl">Your credentials</h2>
         {credentials.length === 0 ? (
-          <p className="rounded-lg border p-4 text-sm text-muted-foreground">You have not submitted any credentials.</p>
+          <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">You have not submitted any credentials.</p>
         ) : credentials.map((credential) => {
           const type = getType(credential);
           const badge = statusPresentation(credential.status);
           return (
-            <article key={credential.id} className="space-y-3 rounded-lg border p-4">
+            <article key={credential.id} className="space-y-3 rounded-2xl border border-border bg-background p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="font-medium">{type?.label ?? "Credential"}</h3>
@@ -267,9 +267,9 @@ export default function ProviderCredentialsManager({
                 <p className="text-sm text-muted-foreground">Reason: {credential.review_notes}</p>
               )}
               <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={() => void viewDocument(credential)}>View document</Button>
+                <Button type="button" variant="outline" size="sm" className="min-h-11 rounded-xl" onClick={() => void viewDocument(credential)}>View document</Button>
                 {credential.status === "pending" && (
-                  <Button type="button" variant="outline" size="sm" onClick={() => { setWithdrawError(null); setCredentialToWithdraw(credential); }}>Withdraw</Button>
+                  <Button type="button" variant="outline" size="sm" className="min-h-11 rounded-xl" onClick={() => { setWithdrawError(null); setCredentialToWithdraw(credential); }}>Withdraw</Button>
                 )}
               </div>
             </article>
@@ -279,8 +279,8 @@ export default function ProviderCredentialsManager({
         {withdrawError && <p className="text-sm text-destructive" role="alert">{withdrawError}</p>}
       </section>
 
-      <section className="rounded-lg border p-4">
-        <h2 className="mb-4 text-lg font-semibold">Add a credential</h2>
+      <section className="rounded-2xl border border-border bg-background p-4 sm:p-5">
+        <h2 className="mb-4 font-display text-xl">Add a credential</h2>
         {credentialTypes.length === 0 ? (
           <p className="text-sm text-muted-foreground">No credential types are currently available.</p>
         ) : (
@@ -298,7 +298,7 @@ export default function ProviderCredentialsManager({
                   if (!nextType?.details_label && !nextType?.requires_details) form.setValue("details", "");
                   form.clearErrors(["number", "issuer", "details"]);
                 }}
-                className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                className="min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <option value="">Choose a type</option>
                 {credentialTypes.map((type) => <option key={type.id} value={type.id}>{type.label}</option>)}
@@ -312,7 +312,7 @@ export default function ProviderCredentialsManager({
                 <label htmlFor="credential-number" className="mb-1 block text-sm font-medium">
                   {selectedType.number_label}{selectedType.requires_number ? " *" : " (optional)"}
                 </label>
-                <Input id="credential-number" {...form.register("number")} />
+                <Input id="credential-number" className="min-h-11 rounded-xl px-3 focus-visible:ring-2" {...form.register("number")} />
                 {form.formState.errors.number && <p className="mt-1 text-sm text-destructive">{form.formState.errors.number.message}</p>}
               </div>
             )}
@@ -322,7 +322,7 @@ export default function ProviderCredentialsManager({
                 <label htmlFor="credential-issuer" className="mb-1 block text-sm font-medium">
                   {selectedType.issuer_label || "Issued by"}{selectedType.requires_issuer ? " *" : ""}
                 </label>
-                <Input id="credential-issuer" maxLength={120} {...form.register("issuer")} />
+                <Input id="credential-issuer" maxLength={120} className="min-h-11 rounded-xl px-3 focus-visible:ring-2" {...form.register("issuer")} />
                 {form.formState.errors.issuer && <p className="mt-1 text-sm text-destructive">{form.formState.errors.issuer.message}</p>}
               </div>
             )}
@@ -332,7 +332,7 @@ export default function ProviderCredentialsManager({
                 <label htmlFor="credential-details" className="mb-1 block text-sm font-medium">
                   {selectedType.details_label || "Details (optional)"}{selectedType.requires_details ? " *" : ""}
                 </label>
-                <Textarea id="credential-details" rows={3} maxLength={300} {...form.register("details")} />
+                <Textarea id="credential-details" rows={3} maxLength={300} className="min-h-24 rounded-xl px-3 py-3 focus-visible:ring-2" {...form.register("details")} />
                 <p className="mt-1 text-right text-xs text-muted-foreground">{(detailsValue ?? "").length}/300</p>
                 {form.formState.errors.details && <p className="text-sm text-destructive">{form.formState.errors.details.message}</p>}
               </div>
@@ -345,6 +345,7 @@ export default function ProviderCredentialsManager({
                 id="credential-file"
                 type="file"
                 accept="application/pdf,image/*"
+                className="min-h-11 rounded-xl px-3 py-2 focus-visible:ring-2"
                 onChange={(event) => {
                   const file = event.target.files?.[0] ?? null;
                   setFileError(null);
@@ -377,8 +378,8 @@ export default function ProviderCredentialsManager({
             </div>
 
             {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-            {success && <p className="text-sm text-green-700" role="status">{success}</p>}
-            <Button type="submit" disabled={form.formState.isSubmitting}>
+            {success && <p className="text-sm text-primary" role="status">{success}</p>}
+            <Button type="submit" className="min-h-11 rounded-xl" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? "Submitting…" : "Submit for review"}
             </Button>
           </form>
