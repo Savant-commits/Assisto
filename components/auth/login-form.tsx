@@ -80,8 +80,9 @@ export default function LoginForm({ redirectTo, onSuccess, onCreateAccount, auto
 
   return (
     <>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+      <div className="rounded-2xl border border-input bg-card p-5 sm:p-6">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <FormField
             control={form.control}
             name="email"
@@ -89,7 +90,7 @@ export default function LoginForm({ redirectTo, onSuccess, onCreateAccount, auto
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input type="email" autoComplete="email" autoFocus={autoFocusEmail} placeholder="you@example.com" {...field} />
+                  <Input type="email" autoComplete="email" autoFocus={autoFocusEmail} placeholder="you@example.com" className="min-h-11 rounded-xl px-3 focus-visible:ring-2" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -103,7 +104,7 @@ export default function LoginForm({ redirectTo, onSuccess, onCreateAccount, auto
               <FormItem>
                 <FormLabel>Password</FormLabel>
                 <FormControl>
-                  <Input type="password" autoComplete="current-password" {...field} />
+                  <Input type="password" autoComplete="current-password" className="min-h-11 rounded-xl px-3 focus-visible:ring-2" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -113,16 +114,17 @@ export default function LoginForm({ redirectTo, onSuccess, onCreateAccount, auto
           {formError && <p className="text-sm text-destructive" role="alert">{formError}</p>}
           {unconfirmedEmail && <ResendConfirmation email={unconfirmedEmail} />}
 
-          <Button type="submit" className="min-h-11 w-full" disabled={form.formState.isSubmitting}>
+          <Button type="submit" className="min-h-12 w-full rounded-xl" disabled={form.formState.isSubmitting}>
             Log in
           </Button>
-        </form>
-      </Form>
+          </form>
+        </Form>
+      </div>
 
       {showCreateAccount && (
-        <p className="mt-6 text-center text-sm text-muted-foreground">
+        <p className="mt-7 text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
-          <Link href={`/signup?redirect=${encodeURIComponent(redirectTo)}`} onClick={onCreateAccount} className="rounded-sm underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link href={`/signup?redirect=${encodeURIComponent(redirectTo)}`} onClick={onCreateAccount} className="rounded-sm text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Create account
           </Link>
         </p>

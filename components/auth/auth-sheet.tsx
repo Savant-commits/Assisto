@@ -130,12 +130,12 @@ export function AuthSheetProvider({
             const endY = event.changedTouches[0]?.clientY;
             if (startY !== null && endY !== undefined && endY - startY > 90) dismiss();
           }}
-          className="fixed inset-x-0 bottom-0 top-auto m-0 flex max-h-[90dvh] w-screen max-w-none flex-col overflow-y-auto rounded-t-3xl border-border bg-background p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-lifted animate-in slide-in-from-bottom duration-300 motion-reduce:slide-in-from-bottom-0 motion-reduce:duration-150 md:relative md:inset-auto md:max-h-[min(90dvh,680px)] md:w-full md:max-w-md md:rounded-2xl md:p-6 md:pb-6 md:slide-in-from-bottom-0 md:zoom-in-95 md:motion-reduce:animate-none"
+          className="fixed inset-x-0 bottom-0 top-auto m-0 flex max-h-[90dvh] w-screen max-w-none flex-col overflow-y-auto rounded-t-3xl border-input bg-background p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-lifted animate-in slide-in-from-bottom duration-300 motion-reduce:slide-in-from-bottom-0 motion-reduce:duration-150 md:relative md:inset-auto md:max-h-[min(90dvh,680px)] md:w-full md:max-w-md md:rounded-2xl md:p-7 md:pb-7 md:slide-in-from-bottom-0 md:zoom-in-95 md:motion-reduce:animate-none"
         >
-          <div data-auth-sheet-handle className="mx-auto mb-4 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/30 md:hidden" aria-hidden="true" />
-          <div className="mb-5 flex items-start justify-between gap-4">
+          <div data-auth-sheet-handle className="mx-auto mb-5 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/30 md:hidden" aria-hidden="true" />
+          <div className="mb-6 flex items-start justify-between gap-4">
             <div>
-              <DialogTitle id="auth-sheet-title" className="text-xl font-semibold">Sign in to continue</DialogTitle>
+              <DialogTitle id="auth-sheet-title" className="font-display text-3xl font-medium tracking-tight text-foreground">Sign in to continue</DialogTitle>
               <p className="mt-1 text-sm text-muted-foreground">
                 {actionLabel ? `Sign in ${actionLabel}.` : "Welcome back to Assisto."}
               </p>

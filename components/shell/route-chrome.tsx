@@ -22,6 +22,8 @@ export function RouteChrome({
   const refreshTransitionStarted = useRef(false);
   const isHomeRoute = pathname === "/";
   const isMessageConversation = pathname.startsWith("/messages/");
+  const isAuthRoute = pathname === "/login" || pathname === "/signup" || pathname === "/check-email";
+  const showBottomNav = !isMessageConversation && !isAuthRoute;
 
   useEffect(() => {
     if (isRefreshPending) {
@@ -64,10 +66,10 @@ export function RouteChrome({
   return (
     <NotificationsProvider>
       {isHomeRoute && <AppHeader fullName={fullName} isLoggedIn={isLoggedIn} />}
-      <div style={isMessageConversation ? undefined : { paddingBottom: "calc(var(--bottom-nav-height) + env(safe-area-inset-bottom))" }}>
+      <div style={showBottomNav ? { paddingBottom: "calc(var(--bottom-nav-height) + env(safe-area-inset-bottom))" } : undefined}>
         {children}
       </div>
-      {!isMessageConversation && <BottomNav currentPath={pathname} />}
+      {showBottomNav && <BottomNav currentPath={pathname} />}
     </NotificationsProvider>
   );
 }

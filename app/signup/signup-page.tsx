@@ -109,14 +109,14 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm px-4 pt-0 pb-16">
+    <div className="mx-auto w-full max-w-sm px-4 pt-0 pb-16">
       <PageHeading title="Create your account" />
-      <p className="mb-6 text-muted-foreground">
-        Takes a minute. You&apos;ll need this to post a requirement or apply as a professional.
+      <p className="mb-7 text-muted-foreground">
+        A few details are all you need to get started.
       </p>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 rounded-2xl border border-input bg-card p-5 sm:p-6">
           <FormField
             control={form.control}
             name="full_name"
@@ -124,7 +124,7 @@ export default function SignupPage() {
               <FormItem>
                 <FormLabel>Full name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Your name" {...field} />
+                  <Input autoComplete="name" className="min-h-11 rounded-xl px-3 focus-visible:ring-2" placeholder="Your name" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -138,7 +138,7 @@ export default function SignupPage() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input type="email" autoComplete="email" placeholder="you@example.com" {...field} />
+                  <Input type="email" autoComplete="email" className="min-h-11 rounded-xl px-3 focus-visible:ring-2" placeholder="you@example.com" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -152,7 +152,7 @@ export default function SignupPage() {
               <FormItem>
                 <FormLabel>Mobile number</FormLabel>
                 <FormControl>
-                  <Input placeholder="Mobile number" {...field} />
+                  <Input autoComplete="tel" inputMode="tel" className="min-h-11 rounded-xl px-3 focus-visible:ring-2" placeholder="Mobile number" {...field} />
                 </FormControl>
                 {phoneVerificationRequired && (
                   <p className="text-xs text-muted-foreground">You will verify it with a code before you can send enquiries.</p>
@@ -169,7 +169,7 @@ export default function SignupPage() {
               <FormItem>
                 <FormLabel>City / area</FormLabel>
                 <FormControl>
-                  <select className="w-full rounded-md border px-3 py-2 text-sm" {...field}>
+                  <select className="min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" {...field}>
                     <option value="Cuddalore">Cuddalore</option>
                     <option value="Chidambaram">Chidambaram</option>
                   </select>
@@ -186,24 +186,24 @@ export default function SignupPage() {
               <FormItem>
                 <FormLabel>Password</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="At least 8 characters" {...field} />
+                  <Input type="password" autoComplete="new-password" className="min-h-11 rounded-xl px-3 focus-visible:ring-2" placeholder="At least 8 characters" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
 
-          {formError && <p className="text-sm text-destructive">{formError}</p>}
+          {formError && <p className="rounded-xl border border-input bg-background px-4 py-3 text-sm text-destructive" role="alert">{formError}</p>}
 
-          <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+          <Button type="submit" className="min-h-12 w-full rounded-xl" disabled={form.formState.isSubmitting}>
             Create account
           </Button>
         </form>
       </Form>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-7 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href={`/login?redirect=${encodeURIComponent(redirectTo)}`} className="underline">
+        <Link href={`/login?redirect=${encodeURIComponent(redirectTo)}`} className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           Log in
         </Link>
       </p>
