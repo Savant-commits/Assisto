@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@/components/ui/select";
 import {
   Form,
   FormControl,
@@ -847,15 +848,30 @@ export default function ProfilePage() {
                     <FormMessage />
                   </FormItem>
                 )} />
-                <FormField control={form.control} name="city" render={({ field }) => (
+                <FormField control={form.control} name="city" render={({ field, fieldState }) => (
                   <FormItem>
-                    <FormLabel>City</FormLabel>
-                    <FormControl>
-                      <select className="min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" {...field}>
-                        <option value="Cuddalore">Cuddalore</option>
-                        <option value="Chidambaram">Chidambaram</option>
-                      </select>
-                    </FormControl>
+                    <Select
+                      name={field.name}
+                      items={[
+                        { label: "Cuddalore", value: "Cuddalore" },
+                        { label: "Chidambaram", value: "Chidambaram" },
+                      ]}
+                      value={field.value ?? "Cuddalore"}
+                      onValueChange={(value) => field.onChange(value ?? "Cuddalore")}
+                    >
+                      <SelectLabel className={fieldState.error ? "text-destructive" : undefined}>City</SelectLabel>
+                      <FormControl>
+                        <SelectTrigger
+                          ref={field.ref}
+                          onBlur={field.onBlur}
+                          className="min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Cuddalore">Cuddalore</SelectItem>
+                        <SelectItem value="Chidambaram">Chidambaram</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )} />

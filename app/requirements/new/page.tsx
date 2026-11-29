@@ -14,6 +14,7 @@ import { PhoneGateDialog } from "@/components/phone-gate-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@/components/ui/select";
 import { PageHeading } from "@/components/page-heading";
 import {
   Form,
@@ -200,15 +201,30 @@ export default function NewRequirementPage() {
           <FormField
             control={form.control}
             name="city"
-            render={({ field }) => (
+            render={({ field, fieldState }) => (
               <FormItem>
-                <FormLabel>Location</FormLabel>
-                <FormControl>
-                  <select className="min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50" {...field}>
-                    <option value="Cuddalore">Cuddalore</option>
-                    <option value="Chidambaram">Chidambaram</option>
-                  </select>
-                </FormControl>
+                <Select
+                  name={field.name}
+                  items={[
+                    { label: "Cuddalore", value: "Cuddalore" },
+                    { label: "Chidambaram", value: "Chidambaram" },
+                  ]}
+                  value={field.value}
+                  onValueChange={(value) => field.onChange(value ?? "Cuddalore")}
+                >
+                  <SelectLabel className={fieldState.error ? "text-destructive" : undefined}>Location</SelectLabel>
+                  <FormControl>
+                    <SelectTrigger
+                      ref={field.ref}
+                      onBlur={field.onBlur}
+                      className="min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                    />
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="Cuddalore">Cuddalore</SelectItem>
+                    <SelectItem value="Chidambaram">Chidambaram</SelectItem>
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}

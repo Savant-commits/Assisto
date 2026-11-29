@@ -60,13 +60,14 @@ export default function DiscoverSearch({
         event.preventDefault();
         executeSearch();
       }}
-      className="relative z-[60] mb-3 flex min-w-0 items-start gap-2 [&_ul]:z-[70] [&_ul]:mt-2 [&_ul]:max-h-[min(16rem,calc(100dvh-var(--bottom-nav-height)-2rem))] [&_ul]:overflow-y-auto [&_ul]:rounded-xl [&_ul]:border [&_ul]:border-border [&_ul]:bg-card [&_ul]:text-card-foreground [&_ul]:shadow-lifted"
+      className="relative z-[60] mb-3 flex min-w-0 items-start gap-2"
     >
       <div className="min-w-0 flex-1">
         <ServiceCombobox
           value={query}
           initialSlug={initialSlug}
           placeholder="Service (e.g. Interior painting)"
+          dropdownClassName="mt-1 max-h-[min(16rem,var(--available-height),calc(100dvh-var(--bottom-nav-height)-2rem))] rounded-xl border-border bg-card text-card-foreground shadow-lifted"
           ariaLabel="Search services"
           submitOnEnter
           showClearButton
