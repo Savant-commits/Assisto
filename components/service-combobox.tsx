@@ -17,9 +17,12 @@ type Props = {
   showClearButton?: boolean;
   clearLabel?: string;
   inputClassName?: string;
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
 };
 
-export default function ServiceCombobox({ value, onChange, onSelect, initialSlug, placeholder = "Service (e.g. Interior painting)", ariaLabel, submitOnEnter = false, showClearButton = false, clearLabel = "Clear selection", inputClassName = "pr-8" }: Props) {
+const ServiceCombobox = React.forwardRef<HTMLInputElement, Props>(function ServiceCombobox({ value, onChange, onSelect, initialSlug, placeholder = "Service (e.g. Interior painting)", ariaLabel, submitOnEnter = false, showClearButton = false, clearLabel = "Clear selection", inputClassName = "pr-8", id, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid }, forwardedRef) {
   const [uncontrolledInput, setUncontrolledInput] = useState("");
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
@@ -95,6 +98,10 @@ export default function ServiceCombobox({ value, onChange, onSelect, initialSlug
   return (
     <div ref={ref} className="relative">
       <Input
+        ref={forwardedRef}
+        id={id}
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid}
         aria-label={ariaLabel}
         placeholder={placeholder}
         className={inputClassName}
@@ -158,4 +165,6 @@ export default function ServiceCombobox({ value, onChange, onSelect, initialSlug
       )}
     </div>
   );
-}
+});
+
+export default ServiceCombobox;

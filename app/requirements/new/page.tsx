@@ -222,6 +222,7 @@ export default function NewRequirementPage() {
                 <FormLabel>Service (optional)</FormLabel>
                 <FormControl>
                   <ServiceCombobox
+                      ref={field.ref}
                     value={field.value}
                     onChange={(v) => field.onChange(v)}
                     initialSlug={field.value}

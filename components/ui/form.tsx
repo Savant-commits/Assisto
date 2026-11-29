@@ -87,23 +87,55 @@ function FormLabel({
   );
 }
 
-function FormControl({ ...props }: React.ComponentProps<"div">) {
-  const { error, formItemId, formDescriptionId, formMessageId } =
-    useFormField();
-
-  return (
-    <div
-      id={formItemId}
-      aria-describedby={
-        !error
-          ? formDescriptionId
-          : `${formDescriptionId} ${formMessageId}`
-      }
-      aria-invalid={!!error}
-      {...props}
-    />
-  );
+function assignRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") {
+    ref(value);
+  } else if (ref) {
+    (ref as React.MutableRefObject<T | null>).current = value;
+  }
 }
+
+const FormControl = React.forwardRef<HTMLElement, React.ComponentProps<"div">>(
+  function FormControl({ children, className, ...props }, forwardedRef) {
+    const { error, formItemId, formDescriptionId, formMessageId } =
+      useFormField();
+    const child = React.Children.only(children);
+    if (!React.isValidElement(child)) {
+      throw new Error("FormControl expects a single control element");
+    }
+
+    const control = child as React.ReactElement<{ className?: string; ref?: React.Ref<HTMLElement> }>;
+    const childRef = control.props.ref;
+    const childDescribedBy = (control.props as { "aria-describedby"?: string })[
+      "aria-describedby"
+    ];
+    const describedBy = [
+      childDescribedBy,
+      props["aria-describedby"],
+      formDescriptionId,
+      error && formMessageId,
+    ].filter(Boolean).join(" ");
+    const controlProps: Record<string, unknown> = {
+      ...props,
+      id: formItemId,
+      "aria-describedby": describedBy,
+      "aria-invalid": !!error,
+    };
+
+    if (className) {
+      controlProps.className = cn(control.props.className, className);
+    }
+
+    if (forwardedRef) {
+      controlProps.ref = (node: HTMLElement | null) => {
+        assignRef(childRef, node);
+        assignRef(forwardedRef, node);
+      };
+    }
+
+    return React.cloneElement(control, controlProps);
+  }
+);
 
 function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
   const { formDescriptionId } = useFormField();

@@ -416,6 +416,9 @@ export default function ApplyForm() {
                 const uncategorizedServices = services.filter(
                   (service) => !service.category_id || !serviceCategories.some((category) => category.id === service.category_id)
                 );
+                const firstRenderedServiceId = serviceCategories
+                  .flatMap((category) => services.filter((service) => service.category_id === category.id))
+                  .concat(uncategorizedServices)[0]?.id;
 
                 return (
                   <FormItem>
@@ -432,8 +435,7 @@ export default function ApplyForm() {
                     ) : services.length === 0 ? (
                       <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">No services are available right now.</p>
                     ) : (
-                      <FormControl>
-                        <div className="max-h-80 space-y-4 overflow-auto rounded-2xl border border-border bg-background p-3 sm:p-4">
+                      <div className="max-h-80 space-y-4 overflow-auto rounded-2xl border border-border bg-background p-3 sm:p-4">
                           {serviceCategories.map((category) => {
                             const categoryServices = services.filter((service) => service.category_id === category.id);
                             if (!categoryServices.length) return null;
@@ -443,16 +445,31 @@ export default function ApplyForm() {
                                 <div className="grid grid-cols-1 gap-1">
                                   {categoryServices.map((service) => (
                                     <label key={service.id} className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-ring ${selectedIds.includes(service.id) ? "border-primary/30 bg-primary/10 text-foreground" : "border-transparent text-foreground hover:border-border hover:bg-muted/50"}`}>
-                                      <input
-                                        type="checkbox"
-                                        checked={selectedIds.includes(service.id)}
-                                        className="size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                        onChange={(event) => field.onChange(
-                                          event.target.checked
-                                            ? [...selectedIds, service.id]
-                                            : selectedIds.filter((id) => id !== service.id)
-                                        )}
-                                      />
+                                      {service.id === firstRenderedServiceId ? (
+                                        <FormControl>
+                                          <input
+                                            type="checkbox"
+                                            checked={selectedIds.includes(service.id)}
+                                            className="size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            onChange={(event) => field.onChange(
+                                              event.target.checked
+                                                ? [...selectedIds, service.id]
+                                                : selectedIds.filter((id) => id !== service.id)
+                                            )}
+                                          />
+                                        </FormControl>
+                                      ) : (
+                                        <input
+                                          type="checkbox"
+                                          checked={selectedIds.includes(service.id)}
+                                          className="size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                          onChange={(event) => field.onChange(
+                                            event.target.checked
+                                              ? [...selectedIds, service.id]
+                                              : selectedIds.filter((id) => id !== service.id)
+                                          )}
+                                        />
+                                      )}
                                       <span>{service.name}</span>
                                     </label>
                                   ))}
@@ -466,24 +483,38 @@ export default function ApplyForm() {
                               <div className="grid grid-cols-1 gap-1">
                                 {uncategorizedServices.map((service) => (
                                   <label key={service.id} className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-ring ${selectedIds.includes(service.id) ? "border-primary/30 bg-primary/10 text-foreground" : "border-transparent text-foreground hover:border-border hover:bg-muted/50"}`}>
-                                    <input
-                                      type="checkbox"
-                                      checked={selectedIds.includes(service.id)}
-                                      className="size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                      onChange={(event) => field.onChange(
-                                        event.target.checked
-                                          ? [...selectedIds, service.id]
-                                          : selectedIds.filter((id) => id !== service.id)
-                                      )}
-                                    />
+                                    {service.id === firstRenderedServiceId ? (
+                                      <FormControl>
+                                        <input
+                                          type="checkbox"
+                                          checked={selectedIds.includes(service.id)}
+                                          className="size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                          onChange={(event) => field.onChange(
+                                            event.target.checked
+                                              ? [...selectedIds, service.id]
+                                              : selectedIds.filter((id) => id !== service.id)
+                                          )}
+                                        />
+                                      </FormControl>
+                                    ) : (
+                                      <input
+                                        type="checkbox"
+                                        checked={selectedIds.includes(service.id)}
+                                        className="size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        onChange={(event) => field.onChange(
+                                          event.target.checked
+                                            ? [...selectedIds, service.id]
+                                            : selectedIds.filter((id) => id !== service.id)
+                                        )}
+                                      />
+                                    )}
                                     <span>{service.name}</span>
                                   </label>
                                 ))}
                               </div>
                             </fieldset>
                           )}
-                        </div>
-                      </FormControl>
+                      </div>
                     )}
                     <FormMessage />
                   </FormItem>
