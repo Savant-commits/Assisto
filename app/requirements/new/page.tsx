@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -39,7 +39,7 @@ type FormValues = z.infer<typeof schema>;
 
 export default function NewRequirementPage() {
   const router = useRouter();
-  const { isAuthenticated, requireAuth } = useAuthGate();
+  const { requireAuth } = useAuthGate();
   const phoneVerificationRequired = usePhoneVerificationRequired();
   const [isPhoneGateOpen, setIsPhoneGateOpen] = useState(false);
   const [pendingValues, setPendingValues] = useState<FormValues | null>(null);
@@ -48,12 +48,6 @@ export default function NewRequirementPage() {
     resolver: zodResolver(schema),
     defaultValues: { title: "", description: "", city: "Chidambaram", budget_range: "", service: "" },
   });
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/login?next=%2Frequirements%2Fnew");
-    }
-  }, [isAuthenticated, router]);
 
   // no client-side category list needed — ServiceCombobox handles services
 

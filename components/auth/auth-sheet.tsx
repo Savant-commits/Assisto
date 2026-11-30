@@ -34,11 +34,16 @@ export function AuthSheetProvider({
   const [actionLabel, setActionLabel] = useState<string | undefined>();
   const [returnPath, setReturnPath] = useState("/");
   const pendingAction = useRef<PendingAction | null>(null);
+  const sheetSignInPending = useRef(false);
+  const sheetUserIdAtOpen = useRef<string | null>(null);
+  const currentSessionUserId = useRef<string | null>(null);
   const triggerElement = useRef<HTMLElement | null>(null);
   const swipeStartY = useRef<number | null>(null);
 
   const dismiss = useCallback(() => {
     pendingAction.current = null;
+    sheetSignInPending.current = false;
+    sheetUserIdAtOpen.current = null;
     setIsOpen(false);
     setActionLabel(undefined);
   }, []);
@@ -50,6 +55,8 @@ export function AuthSheetProvider({
     }
 
     pendingAction.current = action;
+    sheetSignInPending.current = true;
+    sheetUserIdAtOpen.current = currentSessionUserId.current;
     triggerElement.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setReturnPath(`${window.location.pathname}${window.location.search}`);
     setActionLabel(label);
@@ -60,16 +67,24 @@ export function AuthSheetProvider({
     const supabase = createClient();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "INITIAL_SESSION") {
+        currentSessionUserId.current = session?.user.id ?? null;
         setIsAuthenticated(!!session?.user);
         return;
       }
       if (event === "SIGNED_OUT") {
+        currentSessionUserId.current = null;
         setIsAuthenticated(false);
         return;
       }
       if (event !== "SIGNED_IN" || !session) return;
 
+      const signedInUserId = session.user.id;
+      const sheetOpenedForUserId = sheetUserIdAtOpen.current;
+      currentSessionUserId.current = signedInUserId;
       setIsAuthenticated(true);
+      if (!sheetSignInPending.current || signedInUserId === sheetOpenedForUserId) return;
+      sheetSignInPending.current = false;
+      sheetUserIdAtOpen.current = null;
       const action = pendingAction.current;
       pendingAction.current = null;
       setIsOpen(false);
