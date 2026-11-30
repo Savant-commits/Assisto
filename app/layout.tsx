@@ -26,7 +26,7 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   title: "Assisto — Find the right person for the job",
-  description: "Describe what you need and discover approved local professionals in Chidambaram and Cuddalore. You choose who to work with.",
+  description: "Describe what you need and discover approved local professionals in Chidambaram and nearby areas. You choose who to work with.",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

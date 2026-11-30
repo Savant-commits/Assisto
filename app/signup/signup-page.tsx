@@ -11,8 +11,9 @@ import { safeRedirectPath } from "@/lib/safe-redirect";
 import { emailSchema } from "@/lib/email-validation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@/components/ui/select";
+import { CityField } from "@/components/location-city-field";
 import { usePhoneVerificationRequired } from "@/components/phone-verification-required-context";
+import { cityValueSchema } from "@/lib/locations/city-options";
 import { PageHeading } from "@/components/page-heading";
 import {
   Form,
@@ -28,7 +29,7 @@ const schema = z.object({
   email: emailSchema,
   password: z.string().min(8, "At least 8 characters"),
   phone: z.string().min(6, "Enter a phone number"),
-  city: z.enum(["Cuddalore", "Chidambaram"]),
+  city: cityValueSchema,
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -42,7 +43,7 @@ export default function SignupPage() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { full_name: "", email: "", password: "", phone: "", city: "Cuddalore" },
+    defaultValues: { full_name: "", email: "", password: "", phone: "", city: "Chidambaram" },
   });
 
   async function onSubmit(values: FormValues) {
@@ -163,37 +164,7 @@ export default function SignupPage() {
             )}
           />
 
-          <FormField
-            control={form.control}
-            name="city"
-            render={({ field, fieldState }) => (
-              <FormItem>
-                <Select
-                  name={field.name}
-                  items={[
-                    { label: "Cuddalore", value: "Cuddalore" },
-                    { label: "Chidambaram", value: "Chidambaram" },
-                  ]}
-                  value={field.value}
-                  onValueChange={(value) => field.onChange(value ?? "Cuddalore")}
-                >
-                  <SelectLabel className={fieldState.error ? "text-destructive" : undefined}>City / area</SelectLabel>
-                  <FormControl>
-                    <SelectTrigger
-                      ref={field.ref}
-                      onBlur={field.onBlur}
-                      className="min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    />
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="Cuddalore">Cuddalore</SelectItem>
-                    <SelectItem value="Chidambaram">Chidambaram</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <CityField control={form.control} name="city" label="City / area" />
 
           <FormField
             control={form.control}

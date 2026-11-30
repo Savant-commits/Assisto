@@ -6,6 +6,20 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cn } from "@/lib/utils";
 
 export const Select = SelectPrimitive.Root;
+export const SelectGroup = SelectPrimitive.Group;
+
+export const SelectGroupLabel = React.forwardRef<
+  HTMLDivElement,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.GroupLabel>
+>(function SelectGroupLabel({ className, ...props }, ref) {
+  return (
+    <SelectPrimitive.GroupLabel
+      ref={ref}
+      className={cn("px-3 py-2 text-xs font-medium text-muted-foreground", className)}
+      {...props}
+    />
+  );
+});
 
 type SelectLabelClickHandler = NonNullable<
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>["onClick"]

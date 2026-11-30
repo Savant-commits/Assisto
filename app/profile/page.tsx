@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@/components/ui/select";
+import { CityField } from "@/components/location-city-field";
 import {
   Form,
   FormControl,
@@ -34,10 +34,11 @@ import { PageHeading } from "@/components/page-heading";
 import ThemeToggle from "@/components/theme-toggle";
 import { SettingsLogOutButton, SettingsSignInButton } from "@/components/settings-account-actions";
 import AdminLink from "@/components/shell/admin-link";
+import { cityValueSchema } from "@/lib/locations/city-options";
 
 const schema = z.object({
   full_name: z.string().min(2),
-  city: z.enum(["Cuddalore", "Chidambaram"]).optional(),
+  city: cityValueSchema.optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -77,7 +78,7 @@ const emptyProviderListing: ProviderListing = {
 
 const emptyFormValues: FormValues = {
   full_name: "",
-  city: "Cuddalore",
+  city: "Chidambaram",
 };
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
@@ -278,7 +279,7 @@ export default function ProfilePage() {
       if (profileData) {
         const nextValues: FormValues = {
           full_name: profileData.full_name || "",
-          city: profileData.city || "Cuddalore",
+          city: profileData.city || "Chidambaram",
         };
 
         setProfile(profileData);
@@ -661,7 +662,7 @@ export default function ProfilePage() {
   }
 
   if (isProviderHubRoute && isProvider === true && profileId) {
-    const providerCity = providerBaseCity || profile?.city || savedFormValues.city || "Cuddalore";
+    const providerCity = providerBaseCity || profile?.city || savedFormValues.city || "Chidambaram";
     const cityCenter = providerCity in CITY_CENTERS ? CITY_CENTERS[providerCity as keyof typeof CITY_CENTERS] : DEFAULT_MAP_CENTER;
     const hasLocation = providerListing.lat !== null && providerListing.lng !== null;
     const isEditingProvider = activeEditor === "provider";
@@ -764,7 +765,7 @@ export default function ProfilePage() {
           </div>
           <div className="mb-4 max-w-xl">
             <label htmlFor="provider-locality" className="mb-1 block text-sm font-medium">Based at (area or landmark)</label>
-            <Input id="provider-locality" value={providerListing.locality} maxLength={150} placeholder="Beach Road, Cuddalore" readOnly={!isEditingProvider} onChange={(event) => { setProviderListing((current) => ({ ...current, locality: event.target.value })); setListingSuccess(null); }} className="min-h-11 read-only:border-transparent read-only:bg-muted/40 read-only:px-0" />
+            <Input id="provider-locality" value={providerListing.locality} maxLength={150} placeholder="Beach Road, Chidambaram" readOnly={!isEditingProvider} onChange={(event) => { setProviderListing((current) => ({ ...current, locality: event.target.value })); setListingSuccess(null); }} className="min-h-11 read-only:border-transparent read-only:bg-muted/40 read-only:px-0" />
           </div>
           {providerLocationLabel?.coordinates === `${providerListing.lat},${providerListing.lng}` && <p className="mb-2 truncate text-sm text-muted-foreground" title={providerLocationLabel.label}>{providerLocationLabel.label}</p>}
           {hasLocation ? (
@@ -848,33 +849,7 @@ export default function ProfilePage() {
                     <FormMessage />
                   </FormItem>
                 )} />
-                <FormField control={form.control} name="city" render={({ field, fieldState }) => (
-                  <FormItem>
-                    <Select
-                      name={field.name}
-                      items={[
-                        { label: "Cuddalore", value: "Cuddalore" },
-                        { label: "Chidambaram", value: "Chidambaram" },
-                      ]}
-                      value={field.value ?? "Cuddalore"}
-                      onValueChange={(value) => field.onChange(value ?? "Cuddalore")}
-                    >
-                      <SelectLabel className={fieldState.error ? "text-destructive" : undefined}>City</SelectLabel>
-                      <FormControl>
-                        <SelectTrigger
-                          ref={field.ref}
-                          onBlur={field.onBlur}
-                          className="min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        />
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Cuddalore">Cuddalore</SelectItem>
-                        <SelectItem value="Chidambaram">Chidambaram</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )} />
+                <CityField control={form.control} name="city" label="City" />
                 {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Button type="submit" className="min-h-11" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting ? "Saving…" : "Save"}</Button>
@@ -928,7 +903,7 @@ export default function ProfilePage() {
         )}
 
         {isProvider && isProviderHubRoute && (() => {
-          const providerCity = profile?.city || savedFormValues.city || "Cuddalore";
+          const providerCity = profile?.city || savedFormValues.city || "Chidambaram";
           const cityCenter = providerCity in CITY_CENTERS ? CITY_CENTERS[providerCity as keyof typeof CITY_CENTERS] : DEFAULT_MAP_CENTER;
           const hasLocation = providerListing.lat !== null && providerListing.lng !== null;
           const isEditingProvider = activeEditor === "provider";
@@ -955,7 +930,7 @@ export default function ProfilePage() {
                   </div>
                   <div>
                     <label htmlFor="provider-locality" className="mb-1 block text-sm font-medium">Based at (area or landmark)</label>
-                    <Input id="provider-locality" value={providerListing.locality} maxLength={150} placeholder="Beach Road, Cuddalore" readOnly={!isEditingProvider} onChange={(event) => { setProviderListing((current) => ({ ...current, locality: event.target.value })); setListingSuccess(null); }} className="min-h-11 read-only:border-transparent read-only:bg-muted/40 read-only:px-0" />
+                    <Input id="provider-locality" value={providerListing.locality} maxLength={150} placeholder="Beach Road, Chidambaram" readOnly={!isEditingProvider} onChange={(event) => { setProviderListing((current) => ({ ...current, locality: event.target.value })); setListingSuccess(null); }} className="min-h-11 read-only:border-transparent read-only:bg-muted/40 read-only:px-0" />
                   </div>
                   <div className="md:col-span-2">
                     <label htmlFor="provider-bio" className="mb-1 block text-sm font-medium">Bio</label>
@@ -1053,7 +1028,7 @@ export default function ProfilePage() {
         </section>
       )}
       {isProvider && isProviderHubRoute && (() => {
-        const providerCity = profile?.city || savedFormValues.city || "Cuddalore";
+        const providerCity = profile?.city || savedFormValues.city || "Chidambaram";
         const cityCenter = providerCity in CITY_CENTERS ? CITY_CENTERS[providerCity as keyof typeof CITY_CENTERS] : DEFAULT_MAP_CENTER;
         const hasLocation = providerListing.lat !== null && providerListing.lng !== null;
 
@@ -1098,7 +1073,7 @@ export default function ProfilePage() {
                   id="provider-locality"
                   value={providerListing.locality}
                   maxLength={150}
-                  placeholder="Beach Road, Cuddalore"
+                  placeholder="Beach Road, Chidambaram"
                   onChange={(event) => {
                     setProviderListing((current) => ({ ...current, locality: event.target.value }));
                     setListingSuccess(null);

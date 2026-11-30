@@ -14,7 +14,7 @@ import { PhoneGateDialog } from "@/components/phone-gate-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@/components/ui/select";
+import { CityField } from "@/components/location-city-field";
 import { PageHeading } from "@/components/page-heading";
 import {
   Form,
@@ -24,11 +24,12 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { cityValueSchema } from "@/lib/locations/city-options";
 
 const schema = z.object({
   title: z.string().min(5, "Give it a short, clear title"),
   description: z.string().min(20, "Add a bit more detail so professionals understand the job"),
-  city: z.enum(["Cuddalore", "Chidambaram"]),
+  city: cityValueSchema,
   budget_range: z.string().optional(),
   // `service` holds a selected service slug when chosen; free text allowed.
   service: z.string().optional(),
@@ -45,7 +46,7 @@ export default function NewRequirementPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { title: "", description: "", city: "Cuddalore", budget_range: "", service: "" },
+    defaultValues: { title: "", description: "", city: "Chidambaram", budget_range: "", service: "" },
   });
 
   useEffect(() => {
@@ -198,37 +199,7 @@ export default function NewRequirementPage() {
             )}
           />
 
-          <FormField
-            control={form.control}
-            name="city"
-            render={({ field, fieldState }) => (
-              <FormItem>
-                <Select
-                  name={field.name}
-                  items={[
-                    { label: "Cuddalore", value: "Cuddalore" },
-                    { label: "Chidambaram", value: "Chidambaram" },
-                  ]}
-                  value={field.value}
-                  onValueChange={(value) => field.onChange(value ?? "Cuddalore")}
-                >
-                  <SelectLabel className={fieldState.error ? "text-destructive" : undefined}>Location</SelectLabel>
-                  <FormControl>
-                    <SelectTrigger
-                      ref={field.ref}
-                      onBlur={field.onBlur}
-                      className="min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-                    />
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="Cuddalore">Cuddalore</SelectItem>
-                    <SelectItem value="Chidambaram">Chidambaram</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <CityField control={form.control} name="city" label="Location" />
 
           <FormField
             control={form.control}

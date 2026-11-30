@@ -13,7 +13,7 @@ import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@/components/ui/select";
+import { CityField } from "@/components/location-city-field";
 import {
   Form,
   FormControl,
@@ -25,13 +25,14 @@ import {
 import LoadingSpinner from "@/components/loading-spinner";
 import { usePhoneVerificationRequired } from "@/components/phone-verification-required-context";
 import { isProvider as hasProviderRow } from "@/lib/is-provider";
+import { cityValueSchema } from "@/lib/locations/city-options";
 
 const schema = z.object({
   business_name: z.string().optional(),
   professional_type: z.string().min(2, "e.g. Electrician, Civil Engineer, Interior Designer"),
   years_experience: z.coerce.number().min(0).max(60),
   bio: z.string().min(30, "Tell customers who you are and what you do — at least a few sentences"),
-  city: z.enum(["Cuddalore", "Chidambaram"]),
+  city: cityValueSchema,
   areas_covered: z.string().optional(),
   service_ids: z.array(z.string().uuid()).min(1, "Select at least one service"),
 });
@@ -67,7 +68,7 @@ export default function ApplyForm() {
       professional_type: "",
       years_experience: 0,
       bio: "",
-      city: "Cuddalore",
+      city: "Chidambaram",
       areas_covered: "",
       service_ids: [],
     },
@@ -381,37 +382,7 @@ export default function ApplyForm() {
               <h2 id="where-work-heading" className="font-display text-2xl">Where you work</h2>
               <p className="mt-1 text-sm text-muted-foreground">Choose your primary location and note nearby areas you serve.</p>
             </div>
-            <FormField
-              control={form.control}
-              name="city"
-              render={({ field, fieldState }) => (
-                <FormItem>
-                  <Select
-                    name={field.name}
-                    items={[
-                      { label: "Cuddalore", value: "Cuddalore" },
-                      { label: "Chidambaram", value: "Chidambaram" },
-                    ]}
-                    value={field.value}
-                    onValueChange={(value) => field.onChange(value ?? "Cuddalore")}
-                  >
-                    <SelectLabel className={fieldState.error ? "text-destructive" : undefined}>Primary location</SelectLabel>
-                    <FormControl>
-                      <SelectTrigger
-                        ref={field.ref}
-                        onBlur={field.onBlur}
-                        className="min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-                      />
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Cuddalore">Cuddalore</SelectItem>
-                      <SelectItem value="Chidambaram">Chidambaram</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <CityField control={form.control} name="city" label="Primary location" />
 
             <FormField
               control={form.control}
