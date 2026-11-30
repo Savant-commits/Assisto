@@ -287,7 +287,7 @@ function EnquiryWidget({
     if (userError && !isAuthSessionMissingError(userError)) logSupabaseError("provider enquiry auth lookup failed:", userError);
 
     if (!user) {
-      router.push(`/login?redirect=${encodeURIComponent(requirementId ? `/providers/${providerId}?requirement=${requirementId}` : `/providers/${providerId}`)}`);
+      router.push(`/login?next=${encodeURIComponent(requirementId ? `/providers/${providerId}?requirement=${requirementId}` : `/providers/${providerId}`)}`);
       return;
     }
 
@@ -330,7 +330,7 @@ function EnquiryWidget({
       if (userError && !isAuthSessionMissingError(userError)) logSupabaseError("provider enquiry submit auth lookup failed:", userError);
 
       if (!user) {
-        router.push(`/login?redirect=${encodeURIComponent(requirementId ? `/providers/${providerId}?requirement=${requirementId}` : `/providers/${providerId}`)}`);
+        router.push(`/login?next=${encodeURIComponent(requirementId ? `/providers/${providerId}?requirement=${requirementId}` : `/providers/${providerId}`)}`);
         return;
       }
 

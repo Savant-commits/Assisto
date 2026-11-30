@@ -98,7 +98,7 @@ export default function AppHeader({ fullName, isLoggedIn }: AppHeaderProps) {
               </AuthGatedLink>
             )}
             <Link
-              href={isLoggedIn ? "/profile" : "/login?redirect=%2Fprofile"}
+              href={isLoggedIn ? "/profile" : "/login?next=%2Fprofile"}
               aria-label="Profile"
               className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >

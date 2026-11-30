@@ -323,7 +323,7 @@ export default function EnquiriesPage() {
     const supabase = createClient();
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) {
-      router.push(`/login?redirect=/enquiries`);
+      router.push("/login?next=%2Fenquiries");
       setLoading(false);
       return;
     }
@@ -1247,6 +1247,8 @@ export default function EnquiriesPage() {
                     <CompletionActions
                       enquiryId={enq.id}
                       role="provider"
+                     
+                     
                       customerCompletedAt={enq.customer_completed_at}
                       providerCompletedAt={enq.provider_completed_at}
                       onUpdated={(patch) => {
@@ -1287,7 +1289,7 @@ export default function EnquiriesPage() {
                 {errors[key] && <p className="mt-2 text-sm text-destructive">{errors[key]}</p>}
               </article>
             );
-            })}
+          })}
         </div>
       )}
 

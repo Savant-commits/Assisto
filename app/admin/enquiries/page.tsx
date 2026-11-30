@@ -19,7 +19,7 @@ export default async function AdminEnquiriesPage({ searchParams }: { searchParam
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
 
-  if (!userData.user) redirect("/login?redirect=/admin/enquiries");
+  if (!userData.user) redirect("/login?next=/admin/enquiries");
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", userData.user.id).single();
   if (profile?.role !== "admin") redirect("/");

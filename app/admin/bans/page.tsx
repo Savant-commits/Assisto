@@ -7,7 +7,7 @@ export default async function AdminBansPage() {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
 
-  if (!userData.user) redirect("/login?redirect=/admin/bans");
+  if (!userData.user) redirect("/login?next=/admin/bans");
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", userData.user.id).single();
   if (profile?.role !== "admin") redirect("/");

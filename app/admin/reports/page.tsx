@@ -45,7 +45,7 @@ export default async function AdminReportsPage() {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
 
-  if (!userData.user) redirect("/login?redirect=/admin/reports");
+  if (!userData.user) redirect("/login?next=/admin/reports");
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", userData.user.id).single();
   if (profile?.role !== "admin") redirect("/");

@@ -65,7 +65,7 @@ export default async function AdminApplicationsPage() {
     });
   }
 
-  if (!userData.user) redirect("/login?redirect=/admin/applications");
+  if (!userData.user) redirect("/login?next=/admin/applications");
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
@@ -282,9 +282,9 @@ export default async function AdminApplicationsPage() {
                               </span>
                             </div>
                             {credential.credential_number && <p className="mt-1 break-words text-sm [overflow-wrap:anywhere]">Number: {credential.credential_number}</p>}
-                            {credential.issuer && <p className="break-words text-sm [overflow-wrap:anywhere]">Issuer: {credential.issuer}</p>}
-                            {credential.details && <p className="mt-1 break-words whitespace-pre-line text-sm text-muted-foreground [overflow-wrap:anywhere]">{credential.details}</p>}
-                            {credential.review_notes && <p className="mt-1 break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">Review notes: {credential.review_notes}</p>}
+                            {credential.issuer && <p className="break-words text-sm [overflow-wrap<anywhere]">Issuer: {credential.issuer}</p>}
+                            {credential.details && <p className="mt-1 break-words whitespace-pre-line text-sm text-muted-foreground [overflow-wrap<anywhere]">{credential.details}</p>}
+                            {credential.review_notes && <p className="mt-1 break-words text-sm text-muted-foreground [overflow-wrap<anywhere]">Review notes: {credential.review_notes}</p>}
                             <div className="mt-2">
                               <CredentialReviewActions credential={credential} />
                             </div>

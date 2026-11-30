@@ -12,7 +12,7 @@ export default async function AdminPage() {
     console.error("admin dashboard auth lookup failed:", userError.message, undefined, undefined, userError.code);
   }
 
-  if (!userData.user) redirect("/login?redirect=/admin");
+  if (!userData.user) redirect("/login?next=/admin");
 
   const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", userData.user.id).maybeSingle();
   if (profileError) {

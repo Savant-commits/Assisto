@@ -50,7 +50,7 @@ export default function NewRequirementPage() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      router.replace("/login?redirect=%2Frequirements%2Fnew");
+      router.push("/login?next=%2Frequirements%2Fnew");
     }
   }, [isAuthenticated, router]);
 
@@ -62,7 +62,7 @@ export default function NewRequirementPage() {
     const { data: userData } = await supabase.auth.getUser();
 
     if (!userData.user) {
-      router.push(`/login?redirect=/requirements/new`);
+      router.push("/login?next=%2Frequirements%2Fnew");
       return;
     }
 

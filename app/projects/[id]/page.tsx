@@ -53,7 +53,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) {
-    redirect(`/login?redirect=/projects/${id}`);
+    redirect("/login?next=/projects/" + encodeURIComponent(id));
   }
 
   // Fetch project with enquiry and related data

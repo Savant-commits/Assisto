@@ -242,7 +242,7 @@ export default function ProfilePage() {
           return;
         }
         setLoading(false);
-        router.push(`/login?redirect=${encodeURIComponent(isProviderHubRoute ? "/profile/provider" : "/profile")}`);
+        router.push(`/login?next=${encodeURIComponent(isProviderHubRoute ? "/profile/provider" : "/profile")}`);
         return;
       }
       if (mounted) {
@@ -346,7 +346,7 @@ export default function ProfilePage() {
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError && !isAuthSessionMissingError(userError)) logSupabaseError("profile save auth lookup failed", userError);
     if (!userData.user) {
-      router.push(`/login?redirect=/profile`);
+      router.push("/login?next=%2Fprofile");
       return;
     }
 
@@ -629,7 +629,7 @@ export default function ProfilePage() {
             <p className="mb-4 text-sm text-muted-foreground">You&apos;re browsing as a guest</p>
             <div className="flex flex-wrap items-center gap-3">
               <SettingsSignInButton />
-              <Link href="/signup?redirect=%2Fprofile%23settings" className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Create account</Link>
+              <Link href="/signup?next=%2Fprofile%23settings" className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Create account</Link>
             </div>
           </section>
         </section>
@@ -979,16 +979,16 @@ export default function ProfilePage() {
                   </div>
                   <Button type="button" variant="outline" className="min-h-11" disabled={activeEditor !== null} onClick={() => setIsLocationPickerOpen(true)}>{hasLocation ? "Change location" : "Set location"}</Button>
                 </div>
-                {providerLocationLabel?.coordinates === `${providerListing.lat},${providerListing.lng}` && <p className="mb-2 truncate text-sm text-muted-foreground" title={providerLocationLabel.label}>{providerLocationLabel.label}</p>}
+                {providerLocationLabel?.coordinates === `${providerListing.lat},${providerListing.lng}` && <p className="truncate text-sm text-blue-900" title={providerLocationLabel.label}>{providerLocationLabel.label}</p>}
                 {hasLocation ? (
                   <LocationMap lat={providerListing.lat!} lng={providerListing.lng!} height={240} />
                 ) : (
                   <>
                     <LocationMap lat={cityCenter.lat} lng={cityCenter.lng} height={240} />
-                    <p className="text-sm text-muted-foreground">No business location set yet.</p>
+                    <p className="text-sm text-blue-800">No location set yet</p>
                   </>
                 )}
-                <p className="mt-3 text-xs text-muted-foreground">For privacy, place a public pin at your shop or office rather than your home.</p>
+                <p className="mt-3 text-xs text-blue-800">For privacy, place a public pin at your shop or office rather than your home.</p>
               </div>
 
               {listingError && <p className="mt-4 text-sm text-destructive" role="alert">{listingError}</p>}

@@ -37,7 +37,7 @@ export default function SignupPage() {
   const phoneVerificationRequired = usePhoneVerificationRequired();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = safeRedirectPath(searchParams.get("redirect"));
+  const redirectTo = safeRedirectPath(searchParams.get("next"));
   const [formError, setFormError] = useState<string | null>(null);
 
   const form = useForm<FormValues>({
@@ -55,7 +55,7 @@ export default function SignupPage() {
       email,
       password: values.password,
       options: {
-        emailRedirectTo: `${siteUrl}/auth/confirm`,
+        emailRedirectTo: `${siteUrl}/auth/confirm?next=${encodeURIComponent(redirectTo)}`,
         data: { full_name: values.full_name, phone: values.phone, city: values.city },
       },
     });
@@ -71,7 +71,7 @@ export default function SignupPage() {
     }
 
     if (!data.session) {
-      router.push(`/check-email?email=${encodeURIComponent(email)}`);
+      router.push(`/check-email?email=${encodeURIComponent(email)}&next=${encodeURIComponent(redirectTo)}`);
       return;
     }
 
@@ -219,7 +219,7 @@ export default function SignupPage() {
 
       <p className="mt-7 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href={`/login?redirect=${encodeURIComponent(redirectTo)}`} className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link href={`/login?next=${encodeURIComponent(redirectTo)}`} className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           Log in
         </Link>
       </p>

@@ -14,7 +14,7 @@ export default async function AdminCredentialsPage({
   if (userError && !isAuthSessionMissingError(userError)) {
     console.error("admin credentials auth lookup failed:", userError.message, undefined, undefined, userError.code);
   }
-  if (!userData.user) redirect("/login?redirect=/admin/credentials");
+  if (!userData.user) redirect("/login?next=/admin/credentials");
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")

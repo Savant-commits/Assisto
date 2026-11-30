@@ -171,7 +171,7 @@ export default function ApplyForm() {
       const { data: userData } = await supabase.auth.getUser();
 
       if (!userData.user) {
-        router.push(`/login?redirect=/apply`);
+        router.push("/login?next=%2Fapply");
         return;
       }
 

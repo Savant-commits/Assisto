@@ -35,7 +35,7 @@ export default async function AdminChatsPage() {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
 
-  if (!userData.user) redirect("/login?redirect=/admin/chats");
+  if (!userData.user) redirect("/login?next=/admin/chats");
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", userData.user.id).single();
   if (profile?.role !== "admin") redirect("/");

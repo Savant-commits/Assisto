@@ -124,7 +124,7 @@ export default function LoginForm({ redirectTo, onSuccess, onCreateAccount, auto
       {showCreateAccount && (
         <p className="mt-7 text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
-          <Link href={`/signup?redirect=${encodeURIComponent(redirectTo)}`} onClick={onCreateAccount} className="rounded-sm text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link href={`/signup?next=${encodeURIComponent(redirectTo)}`} onClick={onCreateAccount} className="rounded-sm text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Create account
           </Link>
         </p>

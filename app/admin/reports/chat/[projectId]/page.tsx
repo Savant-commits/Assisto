@@ -66,7 +66,7 @@ export default async function AdminReportChatPage({ params, searchParams }: { pa
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
 
-  if (!userData.user) redirect(`/login?redirect=/admin/reports/chat/${resolvedParams.projectId}`);
+  if (!userData.user) redirect(`/login?next=${encodeURIComponent(`/admin/reports/chat/${resolvedParams.projectId}`)}`);
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", userData.user.id).single();
   if (profile?.role !== "admin") redirect("/");

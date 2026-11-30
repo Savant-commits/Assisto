@@ -7,7 +7,7 @@ import { PageHeading } from "@/components/page-heading";
 
 export default function LoginPage() {
   const searchParams = useSearchParams();
-  const redirectTo = safeRedirectPath(searchParams.get("redirect"));
+  const redirectTo = safeRedirectPath(searchParams.get("next"));
 
   return (
     <div className="mx-auto w-full max-w-sm px-4 pt-0 pb-16">

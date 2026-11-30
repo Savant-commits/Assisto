@@ -298,7 +298,7 @@ export default function PortfolioPage() {
       if (userError && !isAuthSessionMissingError(userError)) logSupabaseError("your work auth lookup failed", userError);
 
       if (!userData.user) {
-        router.push(`/login?redirect=/your-work`);
+        router.push("/login?next=%2Fyour-work");
         return;
       }
 

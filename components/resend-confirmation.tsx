@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { emailSchema } from "@/lib/email-validation";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 
-type Props = { email: string };
+type Props = { email: string; next?: string };
 
-export default function ResendConfirmation({ email }: Props) {
+export default function ResendConfirmation({ email, next }: Props) {
   const [cooldown, setCooldown] = useState(0);
   const [isSending, setIsSending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -29,7 +30,15 @@ export default function ResendConfirmation({ email }: Props) {
     }
     setIsSending(true);
     try {
-      const { error } = await createClient().auth.resend({ type: "signup", email: validatedEmail.data });
+      const destination = safeRedirectPath(next);
+      const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+      const { error } = await createClient().auth.resend({
+        type: "signup",
+        email: validatedEmail.data,
+        options: {
+          emailRedirectTo: `${siteUrl}/auth/confirm?next=${encodeURIComponent(destination)}`,
+        },
+      });
       if (error) {
         const detail = error.message.toLowerCase();
         if (error.status === 429 || detail.includes("rate limit") || detail.includes("too many")) {

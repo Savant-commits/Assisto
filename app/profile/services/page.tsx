@@ -43,7 +43,7 @@ export default function ManageServicesPage() {
       try {
         const { data: userData } = await supabase.auth.getUser();
         if (!userData.user) {
-          router.push(`/login?redirect=/profile/services`);
+          router.push("/login?next=%2Fprofile%2Fservices");
           return;
         }
 
