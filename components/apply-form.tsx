@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/form";
 import LoadingSpinner from "@/components/loading-spinner";
 import { usePhoneVerificationRequired } from "@/components/phone-verification-required-context";
+import { isProvider as hasProviderRow } from "@/lib/is-provider";
 
 const schema = z.object({
   business_name: z.string().optional(),
@@ -107,12 +108,16 @@ export default function ApplyForm() {
       if (appError) logLookupError("apply: existing application lookup failed", appError);
 
       // Check if already a provider
-      const { data: provider, error: providerError } = await supabase.from("providers").select("id").eq("id", userId).maybeSingle();
-      if (providerError) logLookupError("apply: existing provider lookup failed", providerError);
+      let provider = false;
+      try {
+        provider = await hasProviderRow(supabase, userId);
+      } catch (error) {
+        logLookupError("apply: duplicate provider lookup failed", error instanceof Error ? error : new Error(String(error)));
+      }
 
       if (!mounted) return;
       setExistingApp(app);
-      setIsProvider(!!provider);
+      setIsProvider(provider);
       setLoading(false);
     }
 
@@ -194,8 +199,12 @@ export default function ApplyForm() {
       // Prevent duplicates: check existing application or provider
       const { data: existing, error: existingError } = await supabase.from("provider_applications").select("id,status").eq("user_id", userId).maybeSingle();
       if (existingError) logLookupError("apply: duplicate application lookup failed", existingError);
-      const { data: provider, error: providerError } = await supabase.from("providers").select("id").eq("id", userId).maybeSingle();
-      if (providerError) logLookupError("apply: duplicate provider lookup failed", providerError);
+      let provider = false;
+      try {
+        provider = await hasProviderRow(supabase, userId);
+      } catch (error) {
+        logLookupError("apply: duplicate provider lookup failed", error instanceof Error ? error : new Error(String(error)));
+      }
       if (existing) {
         setSubmitError("You have already submitted an application. Check its status.");
         setExistingApp(existing);

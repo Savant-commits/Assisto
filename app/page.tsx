@@ -9,6 +9,7 @@ import { ProviderRecruitment } from "@/components/home/provider-recruitment";
 import { createClient } from "@/lib/supabase/server";
 import { getSelectedLocation } from "@/lib/location/server";
 import { getCityProviders, getHomeCityHint } from "@/lib/home/queries";
+import { isProvider } from "@/lib/is-provider";
 
 export default async function HomePage() {
   const [location, supabase, cookieStore] = await Promise.all([getSelectedLocation(), createClient(), cookies()]);
@@ -16,11 +17,13 @@ export default async function HomePage() {
   const dismissedCoverageKey = cookieStore.get("assisto-coverage-dismissed")?.value;
   const { data: authData } = await supabase.auth.getUser();
   let role: string | null = null;
+  let hasProviderRow = false;
   if (authData.user) {
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
     role = typeof profile?.role === "string" ? profile.role : null;
+    hasProviderRow = await isProvider(supabase, authData.user.id);
   }
-  const hideRecruitment = role === "provider" || role === "admin";
+  const hideRecruitment = hasProviderRow || role === "admin";
   const coverageArea = getHomeCityHint(location);
   let showCoverage = !coverageArea;
   if (coverageArea) {

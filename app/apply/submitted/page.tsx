@@ -2,8 +2,51 @@ import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 import { getPhoneVerificationRequired } from "@/lib/phone-verification-required";
 import { PageHeading } from "@/components/page-heading";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { isProvider } from "@/lib/is-provider";
 
 export default async function ApplySubmittedPage() {
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+
+  if (!userData.user) {
+    redirect("/login?next=%2Fapply%2Fsubmitted");
+  }
+
+  const userId = userData.user.id;
+  let provider = false;
+  try {
+    provider = await isProvider(supabase, userId);
+  } catch (error) {
+    console.error("apply submitted provider lookup failed", error);
+  }
+
+  if (provider) {
+    redirect("/profile/provider");
+  }
+
+  const { data: application, error: applicationError } = await supabase
+    .from("provider_applications")
+    .select("id,status")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (applicationError) {
+    console.error("apply submitted application lookup failed", {
+      message: applicationError.message,
+      details: applicationError.details,
+      hint: applicationError.hint,
+      code: applicationError.code,
+    });
+  }
+
+  if (!application || application.status !== "pending") {
+    redirect("/apply");
+  }
+
   const phoneVerificationRequired = await getPhoneVerificationRequired();
 
   return (

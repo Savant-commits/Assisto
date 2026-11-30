@@ -5,6 +5,7 @@ import ProviderCredentialsManager, {
   type ProviderCredentialItem,
 } from "@/components/provider-credentials-manager";
 import { createClient } from "@/lib/supabase/server";
+import { isProvider } from "@/lib/is-provider";
 
 type CredentialTypeRow = CredentialTypeOption;
 
@@ -25,8 +26,7 @@ export default async function ApplyPage() {
   }
 
   const userId = userData.user.id;
-  const [{ data: provider, error: providerError }, { data: application, error: applicationError }] = await Promise.all([
-    supabase.from("providers").select("id").eq("id", userId).maybeSingle(),
+  const [{ data: application, error: applicationError }] = await Promise.all([
     supabase
       .from("provider_applications")
       .select("id, status")
@@ -36,14 +36,6 @@ export default async function ApplyPage() {
       .maybeSingle(),
   ]);
 
-  if (providerError) {
-    console.error("apply page provider lookup failed", {
-      message: providerError.message,
-      details: providerError.details,
-      hint: providerError.hint,
-      code: providerError.code,
-    });
-  }
   if (applicationError) {
     console.error("apply page application lookup failed", {
       message: applicationError.message,
@@ -51,6 +43,13 @@ export default async function ApplyPage() {
       hint: applicationError.hint,
       code: applicationError.code,
     });
+  }
+
+  let provider = false;
+  try {
+    provider = await isProvider(supabase, userId);
+  } catch (error) {
+    console.error("apply page provider lookup failed", error);
   }
 
   let credentialTypes: CredentialTypeOption[] = [];
