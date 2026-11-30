@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { safeRedirectPath } from "@/lib/safe-redirect";
+import { cityValueSchema } from "@/lib/locations/city-options";
 
 function redirectTo(request: NextRequest, path: string) {
   return NextResponse.redirect(new URL(path, request.url));
@@ -27,7 +28,8 @@ export async function GET(request: NextRequest) {
   }
 
   const metadata = data.user.user_metadata ?? {};
-  const city = metadata.city === "Chidambaram" ? "Chidambaram" : "Cuddalore";
+  const parsedCity = cityValueSchema.safeParse(metadata.city);
+  const city = parsedCity.success ? parsedCity.data : "Chidambaram";
   const profile = {
     id: data.user.id,
     full_name: typeof metadata.full_name === "string" ? metadata.full_name : "",
