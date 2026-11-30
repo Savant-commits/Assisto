@@ -1,5 +1,6 @@
 import { distanceKm } from "@/lib/geo";
 import type { ProviderListItem } from "@/lib/types";
+import { normalizeCityKey } from "@/lib/locations/city-options";
 
 export const NEARBY_RADIUS_KM = 50;
 
@@ -14,7 +15,7 @@ export type NearbyProvider<T extends GeolocatedProvider = GeolocatedProvider> = 
 };
 
 export function sameCity(first: string | null | undefined, second: string | null | undefined): boolean {
-  return Boolean(first?.trim() && second?.trim() && first.trim().toLocaleLowerCase() === second.trim().toLocaleLowerCase());
+  return Boolean(first && second && normalizeCityKey(first) && normalizeCityKey(first) === normalizeCityKey(second));
 }
 
 export function groupProviders<T extends GeolocatedProvider>(

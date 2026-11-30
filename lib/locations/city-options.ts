@@ -29,9 +29,25 @@ export function isListedCity(value: string): value is ListedCity {
   return CITY_GROUPS[0].options.some((option) => option.value === value);
 }
 
+export function normalizeCityKey(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/[\p{P}\p{S}]/gu, "")
+    .replace(/\s/g, "");
+}
+
+export function canonicalizeCity(value: string): string {
+  const key = normalizeCityKey(value);
+  const listedCity = CITY_GROUPS[0].options.find((option) => normalizeCityKey(option.value) === key);
+  return listedCity?.label ?? value.trim();
+}
+
 export const cityValueSchema = z
   .string()
   .trim()
   .min(2, "Enter a town or city name (at least 2 characters)")
   .max(60, "Town or city must be 60 characters or fewer")
-  .refine((value) => value !== OTHER_CITY_VALUE, "Enter your town or city");
+  .refine((value) => value !== OTHER_CITY_VALUE, "Enter your town or city")
+  .transform(canonicalizeCity);

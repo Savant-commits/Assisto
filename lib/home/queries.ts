@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeCityKey } from "@/lib/locations/city-options";
 
 export type HomeCategory = {
   id: string;
@@ -57,10 +58,10 @@ export const getHomeCategories = cache(async (): Promise<HomeCategory[]> => {
 });
 
 export const getCityProviders = cache(async (city: string | null): Promise<HomeProvider[]> => {
-  const normalizedCity = city?.trim().toLocaleLowerCase();
+  const normalizedCity = city ? normalizeCityKey(city) : "";
   if (!normalizedCity) return [];
   const supabase = await createClient();
-  const cityPattern = `%${normalizedCity.replace(/[\\%_]/g, "\\$&")}%`;
+  const cityPattern = `%${normalizedCity[0]}%`;
   const providers: HomeProvider[] = [];
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await supabase
@@ -72,7 +73,7 @@ export const getCityProviders = cache(async (city: string | null): Promise<HomeP
       .range(offset, offset + 999);
     if (error) throw error;
     const batch = (data ?? []) as HomeProvider[];
-    providers.push(...batch.filter((provider) => provider.city?.trim().toLocaleLowerCase() === normalizedCity));
+    providers.push(...batch.filter((provider) => provider.city && normalizeCityKey(provider.city) === normalizedCity));
     if (batch.length < 1000) return providers;
   }
 });
@@ -97,8 +98,8 @@ export const getGeolocatedProviders = cache(async (): Promise<HomeProvider[]> =>
 });
 
 export const getLocallyOfferedServices = cache(async (city: string | null): Promise<LocallyOfferedService[]> => {
-  const normalizedCity = city?.trim().toLocaleLowerCase() || null;
-  const cityPattern = normalizedCity ? `%${normalizedCity.replace(/[\\%_]/g, "\\$&")}%` : null;
+  const normalizedCity = city ? normalizeCityKey(city) || null : null;
+  const cityPattern = normalizedCity ? `%${normalizedCity[0]}%` : null;
   const supabase = await createClient();
   const serviceCounts = new Map<string, {
     id: string;
@@ -138,7 +139,7 @@ export const getLocallyOfferedServices = cache(async (city: string | null): Prom
         !service?.id || !service.slug || !service.name ||
         !providerId || service.is_active !== true || provider?.is_active !== true
       ) continue;
-      if (normalizedCity && provider.city?.trim().toLocaleLowerCase() !== normalizedCity) continue;
+      if (normalizedCity && (!provider.city || normalizeCityKey(provider.city) !== normalizedCity)) continue;
 
       const current = serviceCounts.get(service.id) ?? {
         id: service.id,
