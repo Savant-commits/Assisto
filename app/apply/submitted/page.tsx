@@ -5,8 +5,14 @@ import { PageHeading } from "@/components/page-heading";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isProvider } from "@/lib/is-provider";
+import { getLatestApplication } from "@/lib/applications/latest";
 
-export default async function ApplySubmittedPage() {
+export default async function ApplySubmittedPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string }>;
+}) {
+  const { notice } = await searchParams;
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
 
@@ -26,13 +32,7 @@ export default async function ApplySubmittedPage() {
     redirect("/profile/provider");
   }
 
-  const { data: application, error: applicationError } = await supabase
-    .from("provider_applications")
-    .select("id,status")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: application, error: applicationError } = await getLatestApplication(supabase, userId);
 
   if (applicationError) {
     console.error("apply submitted application lookup failed", {
@@ -61,6 +61,11 @@ export default async function ApplySubmittedPage() {
             ? "We’ll review your details and call you on the phone number you verified to confirm your application. Please keep your phone on. Once you are approved, your profile goes live and customers in your area can find you."
             : "We’ll review your details and call you to confirm your application. Please keep your phone on. Once you are approved, your profile goes live and customers in your area can find you."}
         </p>
+        {notice === "already-pending" && (
+          <p role="status" className="mt-4 rounded-xl border border-border bg-muted px-4 py-3 text-sm text-foreground">
+            You already have an application under review. We’ll continue reviewing that application.
+          </p>
+        )}
         <Link href="/apply#credentials" className="mt-7 inline-flex min-h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none">
           Add your credentials
         </Link>

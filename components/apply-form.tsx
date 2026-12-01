@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { friendlyDbError } from "@/lib/db-errors";
 import { useAuthGate } from "@/components/auth/auth-sheet";
@@ -26,6 +27,7 @@ import LoadingSpinner from "@/components/loading-spinner";
 import { usePhoneVerificationRequired } from "@/components/phone-verification-required-context";
 import { isProvider as hasProviderRow } from "@/lib/is-provider";
 import { cityValueSchema } from "@/lib/locations/city-options";
+import { getLatestApplication } from "@/lib/applications/latest";
 
 const schema = z.object({
   business_name: z.string().optional(),
@@ -41,8 +43,16 @@ type FormValues = z.output<typeof schema>;
 type FormInput = z.input<typeof schema>;
 
 type ExistingApplication = {
+  id: string;
   status: string;
   rejection_reason?: string | null;
+  business_name: string | null;
+  professional_type: string;
+  years_experience: number;
+  bio: string;
+  city: string;
+  areas_covered: string | null;
+  service_ids: string[] | null;
 };
 
 type ServiceCategory = { id: string; name: string; sort_order: number | null };
@@ -80,6 +90,7 @@ export default function ApplyForm() {
   const [pendingValues, setPendingValues] = useState<FormValues | null>(null);
 
   const [existingApp, setExistingApp] = useState<ExistingApplication | null>(null);
+  const [retryingRejectedApplication, setRetryingRejectedApplication] = useState(false);
   const [isProvider, setIsProvider] = useState(false);
   const [loading, setLoading] = useState(true);
   const [serviceCategories, setServiceCategories] = useState<ServiceCategory[]>([]);
@@ -101,11 +112,7 @@ export default function ApplyForm() {
       const userId = userData.user.id;
 
       // Check existing application
-      const { data: app, error: appError } = await supabase
-        .from("provider_applications")
-        .select("*")
-        .eq("user_id", userId)
-        .maybeSingle();
+      const { data: app, error: appError } = await getLatestApplication(supabase, userId);
       if (appError) logLookupError("apply: existing application lookup failed", appError);
 
       // Check if already a provider
@@ -198,7 +205,7 @@ export default function ApplyForm() {
       }
 
       // Prevent duplicates: check existing application or provider
-      const { data: existing, error: existingError } = await supabase.from("provider_applications").select("id,status").eq("user_id", userId).maybeSingle();
+      const { data: existing, error: existingError } = await getLatestApplication(supabase, userId);
       if (existingError) logLookupError("apply: duplicate application lookup failed", existingError);
       let provider = false;
       try {
@@ -206,9 +213,13 @@ export default function ApplyForm() {
       } catch (error) {
         logLookupError("apply: duplicate provider lookup failed", error instanceof Error ? error : new Error(String(error)));
       }
-      if (existing) {
-        setSubmitError("You have already submitted an application. Check its status.");
+      if (existing?.status === "pending") {
         setExistingApp(existing);
+        router.push("/apply/submitted?notice=already-pending");
+        return;
+      }
+      if (existing?.status === "approved") {
+        setSubmitError("Your application is approved and your provider account is being set up.");
         return;
       }
       if (provider) {
@@ -234,6 +245,10 @@ export default function ApplyForm() {
         if (error.message === "PHONE_NOT_VERIFIED" && phoneVerificationRequired && !phoneVerified) {
           setPendingValues(values);
           setIsPhoneGateOpen(true);
+          return;
+        }
+        if (error.code === "23505") {
+          router.push("/apply/submitted?notice=already-pending");
           return;
         }
         console.error("apply: insert error", {
@@ -289,7 +304,7 @@ export default function ApplyForm() {
           </div>
           <p className="mt-2 text-sm text-muted-foreground">Your profile is live on the platform.</p>
         </div>
-      ) : existingApp ? (
+      ) : existingApp && !(existingApp.status === "rejected" && retryingRejectedApplication) ? (
         <div className="rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-soft">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h2 className="font-display text-xl">Application status: {existingApp.status}</h2>
@@ -298,10 +313,38 @@ export default function ApplyForm() {
             </span>
           </div>
           {existingApp.status === "rejected" && (
-            <div className="mt-3 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{existingApp.rejection_reason || "No reason provided."}</div>
+            <>
+              <div className="mt-3 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{existingApp.rejection_reason || "No reason provided."}</div>
+              <Button
+                type="button"
+                className="mt-5 min-h-11 rounded-xl"
+                onClick={() => {
+                  form.reset({
+                    business_name: existingApp.business_name ?? "",
+                    professional_type: existingApp.professional_type,
+                    years_experience: existingApp.years_experience,
+                    bio: existingApp.bio,
+                    city: existingApp.city,
+                    areas_covered: existingApp.areas_covered ?? "",
+                    service_ids: existingApp.service_ids ?? [],
+                  });
+                  setRetryingRejectedApplication(true);
+                }}
+              >
+                Apply again
+              </Button>
+            </>
           )}
           {existingApp.status === "pending" && (
-            <div className="mt-3 text-sm text-muted-foreground">Your application is under review (usually within 24 hours).</div>
+            <>
+              <div className="mt-3 text-sm text-muted-foreground">Your application is under review (usually within 24 hours).</div>
+              <Link href="/apply/submitted" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none">
+                View application
+              </Link>
+            </>
+          )}
+          {existingApp.status === "approved" && (
+            <div className="mt-3 text-sm text-muted-foreground">Your application is approved and your provider account is being set up.</div>
           )}
         </div>
       ) : (

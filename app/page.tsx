@@ -21,7 +21,12 @@ export default async function HomePage() {
   if (authData.user) {
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
     role = typeof profile?.role === "string" ? profile.role : null;
-    hasProviderRow = await isProvider(supabase, authData.user.id);
+    try {
+      hasProviderRow = await isProvider(supabase, authData.user.id);
+    } catch (error) {
+      console.error("home provider lookup failed", error);
+      hasProviderRow = false;
+    }
   }
   const hideRecruitment = hasProviderRow || role === "admin";
   const coverageArea = getHomeCityHint(location);

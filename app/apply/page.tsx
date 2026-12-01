@@ -6,6 +6,7 @@ import ProviderCredentialsManager, {
 } from "@/components/provider-credentials-manager";
 import { createClient } from "@/lib/supabase/server";
 import { isProvider } from "@/lib/is-provider";
+import { getLatestApplication } from "@/lib/applications/latest";
 
 type CredentialTypeRow = CredentialTypeOption;
 
@@ -26,15 +27,7 @@ export default async function ApplyPage() {
   }
 
   const userId = userData.user.id;
-  const [{ data: application, error: applicationError }] = await Promise.all([
-    supabase
-      .from("provider_applications")
-      .select("id, status")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ]);
+  const { data: application, error: applicationError } = await getLatestApplication(supabase, userId);
 
   if (applicationError) {
     console.error("apply page application lookup failed", {
@@ -50,6 +43,19 @@ export default async function ApplyPage() {
     provider = await isProvider(supabase, userId);
   } catch (error) {
     console.error("apply page provider lookup failed", error);
+  }
+
+  if (application?.status === "approved" && !provider) {
+    return (
+      <div className="mx-auto w-full max-w-xl px-4 pb-12">
+        <section className="rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-soft">
+          <h1 className="font-display text-xl">Your application is approved</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            We’re finishing setting up your provider account. There’s nothing else you need to do right now.
+          </p>
+        </section>
+      </div>
+    );
   }
 
   let credentialTypes: CredentialTypeOption[] = [];
